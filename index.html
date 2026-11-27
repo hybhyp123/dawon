@@ -524,6 +524,7 @@ footer img{width:118px;margin-bottom:12px}
   <a class="btn btn-green js-apply" href="#apply">설명회 신청하기</a>
 </div></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
   var NUM = '01033356441';
@@ -541,9 +542,9 @@ footer img{width:118px;margin-bottom:12px}
   });
 
   // ── 웹 신청 ──────────────────────────────────────────────
-  // 신청 내용을 받을 주소. 구글 시트에 연결한 Apps Script 웹 앱 주소를 넣는다.
+  // 신청 내용을 받을 주소는 config.js에 있다(관리 화면과 함께 쓴다).
   // 비어 있으면 접수할 곳이 없으므로, 입력한 내용을 채운 문자 작성 화면으로 넘긴다.
-  var FORM_ENDPOINT = '';
+  var FORM_ENDPOINT = window.DAWON_API || '';
 
   var form = document.getElementById('applyForm');
   var err = document.getElementById('formErr');
@@ -601,12 +602,14 @@ footer img{width:118px;margin-bottom:12px}
 
     btn.disabled = true;
     btn.textContent = '접수하는 중';
-    fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data) })
-      .then(showDone)
-      .catch(function(){
+    data.action = 'apply';
+    fetch(FORM_ENDPOINT, { method: 'POST', body: new URLSearchParams(data) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error); showDone(); })
+      .catch(function(e){
         btn.disabled = false;
         btn.textContent = '설명회 신청하기';
-        err.textContent = '접수하지 못했습니다. 다시 눌러 주시거나 010-3335-6441로 문자를 보내 주세요.';
+        err.textContent = (e && e.message && /[가-힣]/.test(e.message) ? e.message + ' ' : '접수하지 못했습니다. ') + '다시 눌러 주시거나 010-3335-6441로 문자를 보내 주세요.';
       });
   });
 })();
